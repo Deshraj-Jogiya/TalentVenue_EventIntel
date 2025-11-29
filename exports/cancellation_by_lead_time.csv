@@ -1,0 +1,5 @@
+booked_ahead,contracts,cancellation_rate
+30 days or less,7894,0.1956
+31-90 days,1732,0.0953
+91-180 days,288,0.125
+Over 180 days,86,0.1512

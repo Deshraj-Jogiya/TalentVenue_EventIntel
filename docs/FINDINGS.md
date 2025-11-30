@@ -28,3 +28,27 @@ Snowflake Python UDF, TypeScript with zod, pytest.
 
 **Source:** `app/ml/train_risk_model.py` (printed metrics and classification report, re-run on the committed staged Parquet files),
 `data/models/feature_mappings.json`, `tests/test_ml.py`.
+
+## Which contracts cancel most often?
+
+**How it was tested:** `python -m app.ml.cancellation_profile` reads all 10,000 staged contracts and groups them by how far ahead
+of the event they were booked, then by contract size (gross amount in fifths). Negative lead times (data-entry errors) count as 0,
+the same rule the model uses.
+
+| Booked ahead | Contracts | Cancellation rate |
+|---|---|---|
+| 30 days or less | 7,894 | 19.56% |
+| 31-90 days | 1,732 | 9.53% |
+| 91-180 days | 288 | 12.50% |
+| Over 180 days | 86 | 15.12% |
+
+**What it shows:** contracts booked 30 days or less before the event cancel at 19.56%, about twice the 9.53% of those booked 31-90
+days ahead, and they are 78.94% of all contracts. By size, the largest fifth of contracts cancels at 23.79% against 14.21% to
+17.40% for the other four fifths (`exports/cancellation_by_gross.csv`).
+
+**Decision:** lead time and gross stay in the model, and a short-notice, high-gross booking is the case to confirm with the
+presenter first. The rates are descriptive (they do not control for event type or presenter), so they point where to look, not
+why a contract cancels.
+
+**Source:** `exports/cancellation_by_lead_time.csv` and `exports/cancellation_by_gross.csv` (written by
+`app/ml/cancellation_profile.py`), `tests/test_cancellation_profile.py`.
